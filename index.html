@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MEMORY 잃어버린 조각 · 최종 발표</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #1d201e; color: #f7f5ef;
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; overflow: hidden; }
+  #wrap { display: flex; flex-direction: column; height: 100%; }
+  #stage { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; cursor: pointer; }
+  #slide { max-width: 100%; max-height: 100%; aspect-ratio: 16 / 9; object-fit: contain; display: block; }
+  #bar { display: flex; gap: 12px; align-items: center; padding: 8px 16px; background: #282d2a; font-size: 14px; }
+  #bar button, #bar a { background: #416451; color: #f7f5ef; border: 0; border-radius: 6px; padding: 6px 12px;
+    font: inherit; cursor: pointer; text-decoration: none; }
+  #bar button:focus-visible, #bar a:focus-visible { outline: 2px solid #e7ede4; outline-offset: 2px; }
+  #count { min-width: 56px; text-align: center; }
+  #hint { margin-left: auto; color: #b9c1b8; }
+  #notes { display: none; max-height: 32vh; overflow: auto; padding: 12px 20px; background: #f7f5ef; color: #282d2a;
+    font-size: 17px; line-height: 1.6; white-space: pre-wrap; }
+  body.show-notes #notes { display: block; }
+  :fullscreen #bar { display: none; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="stage" aria-live="polite"><img id="slide" alt=""></div>
+  <div id="notes"></div>
+  <div id="bar">
+    <button id="prev" aria-label="이전 장">◀</button>
+    <span id="count"></span>
+    <button id="next" aria-label="다음 장">▶</button>
+    <button id="toggleNotes">노트 (N)</button>
+    <button id="full">전체 화면 (F)</button>
+    <a href="Memory_Final_Presentation.pptx" download>PPT 내려받기</a>
+    <span id="hint">← → · 스페이스 · 클릭으로 넘기기</span>
+  </div>
+</div>
+<script>
+const NOTES = ["[15초]\n안녕하세요. 졸업작품 「메모리, 잃어버린 조각」을 발표하겠습니다. 익숙한 공간을 탐색하며 어린 시절의 기억을 되살리는 3D 힐링 퍼즐 게임입니다. 5분 동안 설명드린 뒤 2분간 직접 시연하겠습니다.", "[45초]\n메모리는 어린 시절 익숙했던 일상 공간을 소재로 합니다. 플레이어는 아이 방부터 부엌까지 다섯 공간을 작은 디오라마처럼 돌려 보며, 물건을 직접 만지고 숨은 기억 조각을 찾습니다. 조각 세 개를 모으면 그 공간에 얽힌 기억 카드 한 장이 완성됩니다. 시간 제한이나 실패 벌칙이 없고, 플레이 중에는 안내 글도 띄우지 않습니다. 글을 읽는 대신 관찰하고 발견하는 경험, 그리고 그때 떠오르는 추억이 이 작품의 핵심입니다.", "[1분]\n처음에는 방탈출 게임으로 기획했습니다. 지도교수님 피드백은 카메라 시점, 사운드, 오브젝트 상호작용, UI 네 가지였고, 평가에서는 탐색의 목적과 보상이 약하다는 의견을 받았습니다. 카메라는 방 중심을 도는 고정 궤도로 바꾸고 시점 키와 1인칭 전환을 넣었습니다. 사운드는 행동별 효과음 21종과 오르골 자장가로 채웠고, 조작 장치는 40개에서 92개로 늘렸습니다. 화면을 가리던 안내 글은 모두 없애고 기억 카드에 한 줄만 남겼습니다. 그리고 목적과 보상을 위해 탈출하기 대신 기억을 되살리는 방향으로 바꿨습니다. 인트로도 팀원이 만든 햇살 드는 방과 퍼즐 조각 문으로 새로 바꿨습니다.", "[50초]\n플레이는 네 단계로 이어집니다. 공간을 360도로 돌려 살피고, 서랍이나 지퍼, 뚜껑 같은 물건을 클릭하거나 끌어서 직접 조작합니다. 조각을 하나 찾을 때마다 기억 카드가 3분의 1씩 드러나고 공간의 색과 밝기도 따뜻해집니다. 세 조각을 다 모으면 문이 빛나고 다음 공간으로 넘어가며, 진행은 자동으로 저장됩니다. 개발은 Unity 6.3 URP로 했고, Windows 64비트 PC에서 마우스 중심으로 플레이합니다. 빌드는 약 320MB이고 설치 없이 실행됩니다. 저사양 PC 측정은 아직 하지 않아 최소·권장 사양은 정하지 못했습니다.", "[55초]\n맵은 아이 방, 거실, 교실, 문방구, 부엌 다섯 공간입니다. 다섯 공간 모두 조각을 찾아 다음 방으로 가는 기본 흐름은 완성됐고, 아이 방에는 상호작용 퍼즐 세 가지를 먼저 넣었습니다. 책상 서랍을 열어 조각을 찾고, 곰인형 지퍼에서 나온 열쇠로 잠긴 협탁 서랍을 열고, 수첩의 그림을 보고 옷장 서랍을 찾습니다. 세 퍼즐은 순서 없이 풀 수 있습니다. 막혔을 때 물음표 단추를 누르면 구역이 밝아지고, 물건이 강조되고, 움직일 부분이 살짝 움직이는 식으로 글 없이 단계적으로 알려 줍니다. 나머지 네 공간의 퍼즐과 힌트는 이어서 확장하겠습니다.", "[35초]\n앞으로는 먼저 여섯 명에게 시험판을 플레이하게 하고, 막히는 구간과 힌트, 보상을 확인해 고친 뒤 다른 여섯 명으로 다시 시험합니다. 그 결과로 아이 방의 퍼즐과 힌트를 나머지 네 공간에 넓히고, 기억 앨범과 다섯 기억을 잇는 엔딩을 더하겠습니다. 마지막으로 음악과 접근성 설정, 저사양 성능을 다듬겠습니다. 그럼 2분간 시연하겠습니다.\n\n[시연 2분]\n0:00~0:20 타이틀과 진입 / 0:20~0:40 공간 회전 및 시점 전환 / 0:40~1:25 곰인형 지퍼→열쇠→협탁 서랍 / 1:25~1:50 기억 카드와 공간 변화 / 1:50~2:00 마무리. 시연 전 처음부터 시작 상태로 준비."];
+const N = NOTES.length;
+const img = document.getElementById("slide");
+let i = 0;
+for (let k = 1; k <= N; k++) new Image().src = "slides/" + k + ".jpg";  // 미리 받아 두기
+function show(k) {
+  i = Math.max(0, Math.min(N - 1, k));
+  img.src = "slides/" + (i + 1) + ".jpg";
+  img.alt = (i + 1) + "번째 장";
+  document.getElementById("count").textContent = (i + 1) + " / " + N;
+  document.getElementById("notes").textContent = NOTES[i] || "(노트 없음)";
+  history.replaceState(null, "", "#" + (i + 1));
+}
+function full() {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else document.documentElement.requestFullscreen();
+}
+document.getElementById("prev").onclick = () => show(i - 1);
+document.getElementById("next").onclick = () => show(i + 1);
+document.getElementById("full").onclick = full;
+document.getElementById("toggleNotes").onclick = () => document.body.classList.toggle("show-notes");
+document.getElementById("stage").onclick = e => show(e.clientX < innerWidth / 3 ? i - 1 : i + 1);
+addEventListener("keydown", e => {
+  if (e.target.tagName === "BUTTON" && (e.key === " " || e.key === "Enter")) return;
+  const k = e.key;
+  if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].includes(k)) { e.preventDefault(); show(i + 1); }
+  else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].includes(k)) { e.preventDefault(); show(i - 1); }
+  else if (k === "Home") show(0);
+  else if (k === "End") show(N - 1);
+  else if (k === "f" || k === "F") full();
+  else if (k === "n" || k === "N") document.body.classList.toggle("show-notes");
+});
+let x0 = null;
+addEventListener("touchstart", e => x0 = e.touches[0].clientX, { passive: true });
+addEventListener("touchend", e => {
+  if (x0 === null) return;
+  const dx = e.changedTouches[0].clientX - x0;
+  if (Math.abs(dx) > 40) show(dx < 0 ? i + 1 : i - 1);
+  x0 = null;
+});
+show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+</script>
+</body>
+</html>
