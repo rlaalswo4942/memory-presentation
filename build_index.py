@@ -1,7 +1,8 @@
-import json, sys, os
+import hashlib, json, sys, os
 os.chdir(sys.argv[1])
 notes = json.load(open("notes.json", encoding="utf8"))
 n = len(notes)
+ver = hashlib.sha1(open("Memory_Final_Presentation.pptx", "rb").read()).hexdigest()[:8]  # 새로 올리면 옛 캐시를 안 쓰게
 html = """<!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -36,7 +37,7 @@ html = """<!DOCTYPE html>
     <button id="next" aria-label="다음 장">▶</button>
     <button id="toggleNotes">노트 (N)</button>
     <button id="full">전체 화면 (F)</button>
-    <a href="Memory_Final_Presentation.pptx" download>PPT 내려받기</a>
+    <a href="Memory_Final_Presentation.pptx?v=__VER__" download>PPT 내려받기</a>
     <span id="hint">← → · 스페이스 · 클릭으로 넘기기</span>
   </div>
 </div>
@@ -45,10 +46,10 @@ const NOTES = __NOTES__;
 const N = NOTES.length;
 const img = document.getElementById("slide");
 let i = 0;
-for (let k = 1; k <= N; k++) new Image().src = "slides/" + k + ".jpg";  // 미리 받아 두기
+for (let k = 1; k <= N; k++) new Image().src = "slides/" + k + ".jpg?v=__VER__";  // 미리 받아 두기
 function show(k) {
   i = Math.max(0, Math.min(N - 1, k));
-  img.src = "slides/" + (i + 1) + ".jpg";
+  img.src = "slides/" + (i + 1) + ".jpg?v=__VER__";
   img.alt = (i + 1) + "번째 장";
   document.getElementById("count").textContent = (i + 1) + " / " + N;
   document.getElementById("notes").textContent = NOTES[i] || "(노트 없음)";
@@ -86,5 +87,5 @@ show((parseInt(location.hash.slice(1), 10) || 1) - 1);
 </body>
 </html>
 """
-open("index.html", "w", encoding="utf8").write(html.replace("__NOTES__", json.dumps(notes, ensure_ascii=False)))
+open("index.html", "w", encoding="utf8").write(html.replace("__VER__", ver).replace("__NOTES__", json.dumps(notes, ensure_ascii=False)))
 print("index.html", n, "slides")
